@@ -182,3 +182,7 @@ func joinJSON(parts []string) string {
 	}
 	return out
 }
+
+func (f *httpTestFetcher) ListIdentifiers(ctx context.Context, endpoint string) (map[string]json.RawMessage, error) {
+	return f.ListRows(ctx, endpoint)
+}

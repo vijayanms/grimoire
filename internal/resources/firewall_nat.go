@@ -44,19 +44,19 @@ func fetchFirewallNAT(ctx context.Context, f Fetcher, tracker LabelTracker) ([]E
   log         = %s
   description = %s
 
-  source {
+  source = {
     net    = %s
     port   = %s
     invert = %s
   }
 
-  destination {
+  destination = {
     net    = %s
     port   = %s
     invert = %s
   }
 
-  target {
+  target = {
     ip   = %s
     port = %s
   }

@@ -9,7 +9,8 @@ import (
 func TestFetchUnboundForward(t *testing.T) {
 	const uuid = "33333333-3333-3333-3333-333333333333"
 	f := newHTTPTestFetcher(t, map[string]string{
-		"/api/unbound/settings/searchDot": rowsFixture(uuid),
+		"/api/unbound/settings/searchForward": `{"rows":[]}`,
+		"/api/unbound/settings/searchDot":     rowsFixture(uuid),
 		"/api/unbound/settings/getForward/" + uuid: `{"dot":{
 			"enabled": "1",
 			"domain": "example.com",
@@ -44,7 +45,8 @@ func TestFetchUnboundForward(t *testing.T) {
 
 func TestFetchUnboundForwardEmpty(t *testing.T) {
 	f := newHTTPTestFetcher(t, map[string]string{
-		"/api/unbound/settings/searchDot": `{"rows":[]}`,
+		"/api/unbound/settings/searchForward": `{"rows":[]}`,
+		"/api/unbound/settings/searchDot":     `{"rows":[]}`,
 	})
 	entries, err := fetchUnboundForward(context.Background(), f, testTracker{})
 	if err != nil {
@@ -52,5 +54,14 @@ func TestFetchUnboundForwardEmpty(t *testing.T) {
 	}
 	if len(entries) != 0 {
 		t.Fatalf("expected 0 entries, got %d", len(entries))
+	}
+}
+
+func TestForwardMatchesProvider(t *testing.T) {
+	if forwardType("forward") != "query" || forwardType("dot") != "dot" {
+		t.Error("forward type mapping differs from provider")
+	}
+	if stringToInt64Default("", -1) != -1 {
+		t.Error("forward port mapping differs from provider")
 	}
 }

@@ -4,7 +4,7 @@
 
 `grimoire` reads a live OPNsense instance via its REST API and generates Terraform/OpenTofu configuration files plus `imports.tf` (native `import` blocks) that bring existing objects into state.
 
-It covers the UUID-based resource types supported by [browningluke/terraform-provider-opnsense](https://github.com/browningluke/terraform-provider-opnsense).
+It covers UUID-based resource types, interface assignments and several settings singletons supported by [browningluke/terraform-provider-opnsense](https://github.com/browningluke/terraform-provider-opnsense).
 
 The generated output directory also includes `opnsense.log` with the full API request/response trace.
 

@@ -38,9 +38,9 @@ func TestFetchQuaggaBGPRouteMap(t *testing.T) {
 		`action         = "permit"`,
 		`route_map_id   = 10`,
 		`set            = "local-preference 200"`,
-		`aspath_list    = ["aspath1"]`,
-		`prefix_list    = ["prefix1", "prefix2"]`,
-		`community_list = ["comm1"]`,
+		`aspaths         = ["aspath1"]`,
+		`prefix_lists    = ["prefix1", "prefix2"]`,
+		`community_lists = ["comm1"]`,
 		`enabled        = true`,
 	} {
 		if !strings.Contains(hcl, want) {

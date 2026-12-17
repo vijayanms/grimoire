@@ -8,6 +8,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"regexp"
 
 	"github.com/browningluke/opnsense-go/pkg/api"
 	"github.com/browningluke/opnsense-go/pkg/opnsense"
@@ -75,9 +76,23 @@ func (f *Fetcher) List(ctx context.Context, endpoint string) (map[string]json.Ra
 	return outer, nil
 }
 
+// Built-in rules (lockout_0, automatic_wan, md5 ids) show up in search results
+// but 404 on get, so only real UUIDs are manageable objects.
+var uuidRe = regexp.MustCompile(`^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$`)
+
 // ListRows fetches a searchItem/searchRule-style endpoint and returns UUID→raw entries.
 // The response must be {"rows": [{uuid: ..., ...}, ...]}.
 func (f *Fetcher) ListRows(ctx context.Context, endpoint string) (map[string]json.RawMessage, error) {
+	return f.listRows(ctx, endpoint, uuidRe.MatchString)
+}
+
+// ListIdentifiers is ListRows for endpoints whose ids are names, such as
+// interface assignments ("lan", "opt1").
+func (f *Fetcher) ListIdentifiers(ctx context.Context, endpoint string) (map[string]json.RawMessage, error) {
+	return f.listRows(ctx, endpoint, func(id string) bool { return id != "" })
+}
+
+func (f *Fetcher) listRows(ctx context.Context, endpoint string, keep func(string) bool) (map[string]json.RawMessage, error) {
 	outer, err := f.List(ctx, endpoint)
 	if err != nil {
 		return nil, err
@@ -95,7 +110,7 @@ func (f *Fetcher) ListRows(ctx context.Context, endpoint string) (map[string]jso
 		var id struct {
 			UUID string `json:"uuid"`
 		}
-		if err := json.Unmarshal(row, &id); err != nil || id.UUID == "" {
+		if err := json.Unmarshal(row, &id); err != nil || !keep(id.UUID) {
 			continue
 		}
 		entries[id.UUID] = row
