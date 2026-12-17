@@ -2,7 +2,7 @@ module github.com/vijayanms/grimoire
 
 go 1.23.0
 
-require github.com/browningluke/opnsense-go v0.25.0
+require github.com/browningluke/opnsense-go v0.33.0
 
 require (
 	github.com/hashicorp/go-cleanhttp v0.5.2 // indirect

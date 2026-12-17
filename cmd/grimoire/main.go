@@ -36,12 +36,13 @@ func main() {
 		}
 	}
 
-	if err := os.MkdirAll(*outDir, 0o755); err != nil {
+	if err := os.MkdirAll(*outDir, 0o700); err != nil {
 		fmt.Fprintf(os.Stderr, "error creating output directory: %v\n", err)
 		os.Exit(1)
 	}
 
-	logFile, err := os.Create(filepath.Join(*outDir, "opnsense.log"))
+	// Output holds API credentials, private keys and raw responses: owner only.
+	logFile, err := os.OpenFile(filepath.Join(*outDir, "opnsense.log"), os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o600)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error creating log file: %v\n", err)
 		os.Exit(1)
@@ -80,7 +81,7 @@ func main() {
 		}
 
 		tfPath := filepath.Join(*outDir, def.Filename)
-		if err := os.WriteFile(tfPath, []byte(sb.String()), 0o644); err != nil {
+		if err := os.WriteFile(tfPath, []byte(sb.String()), 0o600); err != nil {
 			fmt.Fprintf(os.Stderr, "error writing %s: %v\n", tfPath, err)
 			os.Exit(1)
 		}
@@ -134,17 +135,17 @@ variable "opnsense_api_secret" {
 `
 
 func writeProviderTF(outDir, uri, apiKey, apiSecret string) error {
-	if err := os.WriteFile(filepath.Join(outDir, "provider.tf"), []byte(providerTF), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(outDir, "provider.tf"), []byte(providerTF), 0o600); err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(outDir, "variables.tf"), []byte(variablesTF), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(outDir, "variables.tf"), []byte(variablesTF), 0o600); err != nil {
 		return err
 	}
 	tfvars := fmt.Sprintf("opnsense_uri = %q\nopnsense_api_key = %q\nopnsense_api_secret = %q\n", uri, apiKey, apiSecret)
-	return os.WriteFile(filepath.Join(outDir, "terraform.tfvars"), []byte(tfvars), 0o644)
+	return os.WriteFile(filepath.Join(outDir, "terraform.tfvars"), []byte(tfvars), 0o600)
 }
 
 func writeImportsTF(outDir string, blocks []string) error {
 	path := filepath.Join(outDir, "imports.tf")
-	return os.WriteFile(path, []byte(strings.Join(blocks, "\n")), 0o644)
+	return os.WriteFile(path, []byte(strings.Join(blocks, "\n")), 0o600)
 }

@@ -33,9 +33,9 @@ func fetchQuaggaBGPRouteMap(ctx context.Context, f Fetcher, tracker LabelTracker
   action         = %s
   route_map_id   = %s
   set            = %s
-  aspath_list    = %s
-  prefix_list    = %s
-  community_list = %s
+  aspaths         = %s
+  prefix_lists    = %s
+  community_lists = %s
 }
 `, hclString(label),
 			hclBool(stringToBool(d.Enabled)),

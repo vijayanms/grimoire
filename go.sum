@@ -1,5 +1,5 @@
-github.com/browningluke/opnsense-go v0.25.0 h1:OQ+DOmHszW0yewHx+FHqDwS4wUwAUJ4bd0/cEM8Bht4=
-github.com/browningluke/opnsense-go v0.25.0/go.mod h1:zh2ofl18Q4soldkfczxgbHddNU7NoCDyIuutVN6sOrM=
+github.com/browningluke/opnsense-go v0.33.0 h1:Mm0OQ6MKUL88TvPHTzEs5+ALWWQyL5dklGpQ0NQp2MU=
+github.com/browningluke/opnsense-go v0.33.0/go.mod h1:zh2ofl18Q4soldkfczxgbHddNU7NoCDyIuutVN6sOrM=
 github.com/fatih/color v1.16.0 h1:zmkK9Ngbjj+K0yRhTVONQh1p/HknKYSlNT+vZCzyokM=
 github.com/fatih/color v1.16.0/go.mod h1:fL2Sau1YI5c0pdGEVCbKQbLXB6edEj1ZgiY4NijnWvE=
 github.com/hashicorp/go-cleanhttp v0.5.2 h1:035FKYIWjmULyFRBKPs8TBQoi0x6d9G4xc9neXJWAZQ=

@@ -2,6 +2,7 @@ package resources
 
 import (
 	"context"
+	"encoding/base64"
 	"strings"
 	"testing"
 )
@@ -81,5 +82,12 @@ func TestFetchTrustCAEmpty(t *testing.T) {
 	}
 	if len(entries) != 0 {
 		t.Fatalf("expected 0 entries, got %d", len(entries))
+	}
+}
+
+func TestDecodePEM(t *testing.T) {
+	const pem = "-----BEGIN CERTIFICATE-----\nAA==\n-----END CERTIFICATE-----\n"
+	if got := decodePEM(base64.StdEncoding.EncodeToString([]byte(pem))); got != pem {
+		t.Errorf("got %q", got)
 	}
 }

@@ -49,12 +49,12 @@ func fetchFirewallNATOneToOne(ctx context.Context, f Fetcher, tracker LabelTrack
   categories     = %s
   description    = %s
 
-  source {
+  source = {
     net    = %s
     invert = %s
   }
 
-  destination {
+  destination = {
     net    = %s
     invert = %s
   }

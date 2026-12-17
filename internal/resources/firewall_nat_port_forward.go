@@ -16,13 +16,21 @@ func init() {
 
 func natReflectionAPIToSchema(s string) string {
 	switch strings.ToLower(s) {
-	case "enable":
+	case "enable", "purenat":
 		return "enable"
-	case "purenat":
-		return "purenat"
-	default:
+	case "disable":
 		return "disable"
+	default:
+		return "default"
 	}
+}
+
+// netOrAny mirrors the provider, which reads an empty network as "any".
+func netOrAny(s string) string {
+	if s == "" {
+		return "any"
+	}
+	return s
 }
 
 func fetchFirewallNATPortForward(ctx context.Context, f Fetcher, tracker LabelTracker) ([]Entry, error) {
@@ -53,19 +61,19 @@ func fetchFirewallNATPortForward(ctx context.Context, f Fetcher, tracker LabelTr
   nat_reflection = %s
   description    = %s
 
-  source {
+  source = {
     net    = %s
     port   = %s
     invert = %s
   }
 
-  destination {
+  destination = {
     net    = %s
     port   = %s
     invert = %s
   }
 
-  target {
+  target = {
     ip   = %s
     port = %s
   }
@@ -79,8 +87,8 @@ func fetchFirewallNATPortForward(ctx context.Context, f Fetcher, tracker LabelTr
 			hclBool(stringToBool(d.Log)),
 			hclString(natReflectionAPIToSchema(d.NatReflection.String())),
 			hclStringOrNull(d.Description),
-			hclString(d.Source.Network), hclStringOrNull(d.Source.Port), hclBool(stringToBool(d.Source.Invert)),
-			hclString(d.Destination.Network), hclStringOrNull(d.Destination.Port), hclBool(stringToBool(d.Destination.Invert)),
+			hclString(netOrAny(d.Source.Network)), hclStringOrNull(d.Source.Port), hclBool(stringToBool(d.Source.Invert)),
+			hclString(netOrAny(d.Destination.Network)), hclStringOrNull(d.Destination.Port), hclBool(stringToBool(d.Destination.Invert)),
 			hclString(d.Target), hclString(d.TargetPort))
 		entries = append(entries, Entry{UUID: uuid, Label: label, HCL: hcl})
 	}

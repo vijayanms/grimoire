@@ -96,3 +96,30 @@ func TestFetcherHTTPError(t *testing.T) {
 		t.Fatal("expected error for non-200 response")
 	}
 }
+
+func TestListRowsSkipsBuiltInRows(t *testing.T) {
+	const id = "11111111-2222-3333-4444-555555555555"
+	f := newTestFetcher(map[string]string{
+		"/api/firewall/filter/searchRule": `{"rows":[{"uuid":"` + id + `"},{"uuid":"lockout_2"},{"uuid":"automatic_wan"},{"uuid":"0123456789abcdef0123456789abcdef"}]}`,
+	}, nil)
+	rows, err := f.ListRows(context.Background(), "/firewall/filter/searchRule")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if _, ok := rows[id]; !ok || len(rows) != 1 {
+		t.Fatalf("want only %s, got %d rows", id, len(rows))
+	}
+}
+
+func TestListIdentifiersKeepsNamedIDs(t *testing.T) {
+	f := newTestFetcher(map[string]string{
+		"/api/interfaces/assignment/searchItem": `{"rows":[{"uuid":"lan"},{"uuid":"opt1"},{"uuid":""}]}`,
+	}, nil)
+	rows, err := f.ListIdentifiers(context.Background(), "/interfaces/assignment/searchItem")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(rows) != 2 {
+		t.Fatalf("want lan and opt1, got %d rows", len(rows))
+	}
+}

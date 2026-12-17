@@ -2,6 +2,7 @@ package resources
 
 import (
 	"context"
+	"encoding/base64"
 	"fmt"
 )
 
@@ -48,8 +49,8 @@ func fetchTrustCA(ctx context.Context, f Fetcher, tracker LabelTracker) ([]Entry
 `, hclString(label),
 			hclString(d.Description),
 			hclString(d.Action.String()),
-			hclString(d.Crt),
-			hclString(d.Prv),
+			hclString(decodePEM(d.Crt)),
+			hclString(decodePEM(d.Prv)),
 			hclStringOrNull(d.Serial),
 			hclString(d.CaRef.String()),
 			hclString(d.KeyType.String()),
@@ -66,4 +67,14 @@ func fetchTrustCA(ctx context.Context, f Fetcher, tracker LabelTracker) ([]Entry
 		entries = append(entries, Entry{UUID: uuid, Label: label, HCL: hcl})
 	}
 	return entries, nil
+}
+
+// decodePEM mirrors the provider: OPNsense stores crt/prv as base64-encoded PEM,
+// the schema holds raw PEM. Anything else passes through unchanged.
+func decodePEM(s string) string {
+	b, err := base64.StdEncoding.DecodeString(s)
+	if err != nil {
+		return s
+	}
+	return string(b)
 }

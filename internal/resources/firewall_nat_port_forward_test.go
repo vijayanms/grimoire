@@ -38,6 +38,9 @@ func TestFetchFirewallNATPortForward(t *testing.T) {
 	for _, want := range []string{
 		`enabled        = true`,
 		`interface      = ["wan"]`,
+		`source = {`,
+		`destination = {`,
+		`target = {`,
 		`ip_protocol    = "inet"`,
 		`protocol       = "TCP"`,
 		`nat_reflection = "enable"`,
@@ -86,8 +89,8 @@ func TestFetchFirewallNATPortForwardMultiInterface(t *testing.T) {
 	if !strings.Contains(hcl, `interface      = ["openvpn", "wan"]`) {
 		t.Errorf("expected interfaces rendered as a sorted HCL set, got:\n%s", hcl)
 	}
-	if !strings.Contains(hcl, `nat_reflection = "disable"`) {
-		t.Errorf("expected default disable nat_reflection for unrecognized/unset value, got:\n%s", hcl)
+	if !strings.Contains(hcl, `nat_reflection = "default"`) {
+		t.Errorf("expected default nat_reflection for unrecognized/unset value, got:\n%s", hcl)
 	}
 }
 
@@ -101,5 +104,16 @@ func TestFetchFirewallNATPortForwardEmpty(t *testing.T) {
 	}
 	if len(entries) != 0 {
 		t.Fatalf("expected 0 entries, got %d", len(entries))
+	}
+}
+
+func TestPortForwardMatchesProviderDefaults(t *testing.T) {
+	for in, want := range map[string]string{"": "default", "purenat": "enable", "disable": "disable"} {
+		if got := natReflectionAPIToSchema(in); got != want {
+			t.Errorf("natReflection %q: got %q, want %q", in, got, want)
+		}
+	}
+	if got := netOrAny(""); got != "any" {
+		t.Errorf("empty net: got %q", got)
 	}
 }

@@ -30,6 +30,7 @@ type Fetcher interface {
 	Client() opnsense.Client
 	ListUnderKey(ctx context.Context, endpoint, monad string) (map[string]json.RawMessage, error)
 	ListRows(ctx context.Context, endpoint string) (map[string]json.RawMessage, error)
+	ListIdentifiers(ctx context.Context, endpoint string) (map[string]json.RawMessage, error)
 }
 
 // LabelTracker deduplicates labels within a single resource type.
@@ -119,6 +120,15 @@ func hclSetUnsorted(items []string) string {
 		parts[i] = hclString(v)
 	}
 	return "[" + strings.Join(parts, ", ") + "]"
+}
+
+// hclIntOrNull mirrors the provider's StringToInt64Null.
+func hclIntOrNull(s string) string {
+	n, err := strconv.ParseInt(s, 10, 64)
+	if err != nil {
+		return "null"
+	}
+	return hclInt(n)
 }
 
 func hclInt(n int64) string { return fmt.Sprintf("%d", n) }
